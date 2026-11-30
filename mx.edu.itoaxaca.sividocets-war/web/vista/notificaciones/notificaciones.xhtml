@@ -84,9 +84,16 @@
                         </div>
                         <hr class="separador"/>
                         <!-- #25: listarMisNotificaciones solo regresa avisos de solicitudes Activas -->
-                        <h:link outcome="/vista/notificaciones/cuestionario" styleClass="enlace-flecha">Ver solicitud y evaluar aptitud <i class="pi pi-arrow-right"></i>
-                            <f:param name="solicitud" value="#{n.solicitudReposicionid.id}"/>
-                        </h:link>
+                        <div class="fila-entre">
+                            <!-- HU-3.1 / D5: enlace a la publicación con el UUID público, nunca con el id -->
+                            <p:button outcome="/vista/publico/publicacion" value="Ver publicación" icon="pi pi-external-link"
+                                      styleClass="boton-suave">
+                                <f:param name="uuid" value="#{n.solicitudReposicionid.uuidPublico}"/>
+                            </p:button>
+                            <h:link outcome="/vista/notificaciones/cuestionario" styleClass="enlace-flecha">Ver solicitud y evaluar aptitud <i class="pi pi-arrow-right"></i>
+                                <f:param name="solicitud" value="#{n.solicitudReposicionid.id}"/>
+                            </h:link>
+                        </div>
                     </div>
                 </ui:repeat>
             </div>
