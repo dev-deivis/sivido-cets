@@ -27,7 +27,7 @@ Ramas (una por tarea, para que no choquen entre sí):
 
 ---
 
-## Tarea 1 — Validar contraseña y correo (HU-1.1) — [Galilea]
+## Tarea 1 — Validar contraseña y correo (HU-1.1) — [Diego]
 
 **La HU pide:** contraseña de mínimo 8 caracteres con mayúsculas, minúsculas, números y símbolos; el sistema impide la
 captura si falta un dato o el correo tiene formato inválido.

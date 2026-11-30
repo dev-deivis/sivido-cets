@@ -43,7 +43,7 @@ public class CuentasController {
         if (valido) {
             return "/vista/cuentas/iniciarSesion?faces-redirect=true";
         }
-        error("Ese correo ya está registrado");
+        error("No se pudo crear la cuenta: revisa tus datos o el correo ya está registrado");
         return null;
     }
 

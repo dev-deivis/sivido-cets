@@ -62,7 +62,9 @@ public class LnPanelCETS {
     // HU-6.1 Inicia sesión como personal institucional. p trae correoInstitucional y usuario.passwordHash
     // (texto plano). Regresa el PersonalCETS autenticado o null.
     public PersonalCETS iniciarSesionInstitucional(PersonalCETS p) {
-        PersonalCETS personal = personalF.buscarPorCorreoInstitucional(p.getCorreoInstitucional());
+        // Se recorta como en LnCuentas.iniciarSesion: la búsqueda compara el correo tal cual
+        String correo = p.getCorreoInstitucional() == null ? null : p.getCorreoInstitucional().trim();
+        PersonalCETS personal = personalF.buscarPorCorreoInstitucional(correo);
         boolean autenticado = autenticarse(personal, p.getUsuario().getPasswordHash());
         return autenticado ? personal : null;
     }
