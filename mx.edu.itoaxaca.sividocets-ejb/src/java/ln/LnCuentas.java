@@ -56,13 +56,26 @@ public class LnCuentas {
         return correo != null && correo.trim().matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
     }
 
+    // HU-1.1 / D20 Contraseña: mínimo 8 caracteres con mayúscula, minúscula, número y símbolo
+    public boolean contrasenaValida(String contrasena) {
+        return contrasena != null && contrasena.matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}$");
+    }
+
+    // HU-1.1 / D21 Teléfono: exactamente 10 dígitos
+    public boolean telefonoValido(String telefono) {
+        return telefono != null && telefono.trim().matches("^\\d{10}$");
+    }
+
     // HU-1.1 Alta inicial: la vista llena el Usuario completo;
     // passwordHash llega en texto plano y aquí se reemplaza por su hash.
+    // El backend valida aunque la vista se salte los validadores.
     public boolean registrarUsuario(Usuario u) {
-        boolean valido = !usuarioF.existeCorreo(u.getCorreo());
+        boolean valido = correoValido(u.getCorreo()) && contrasenaValida(u.getPasswordHash())
+                && telefonoValido(u.getTelefono()) && !usuarioF.existeCorreo(u.getCorreo());
         if (!valido) {
             return false;
         }
+        u.setTelefono(u.getTelefono().trim());
         u.setPasswordHash(hash(u.getPasswordHash()));
         u.setFechaRegistro(new Date());
         usuarioF.create(u);

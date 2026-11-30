@@ -28,16 +28,13 @@ public class CuentasController {
     // Entidad que llena la vista (usuario.passwordHash llega en texto plano)
     private Usuario usuario = new Usuario();
 
-    // Campos propios de la vista: no son atributos de Usuario
+    // Campos propios de la vista: no son atributos de Usuario (la confirmación la compara ConfirmacionContrasenaValidator)
     private String confirmacion;
     private boolean aceptaAviso;
 
-    // HU-1.1 Alta inicial
+    // HU-1.1 Alta inicial. Formato de correo, contraseña, confirmación y teléfono los validan los
+    // validadores JSF de la vista (D20); el Ln los vuelve a revisar y solo el correo repetido llega hasta aquí.
     public String registrarUsuario() {
-        if (!usuario.getPasswordHash().equals(confirmacion)) {
-            error("Las contraseñas no coinciden");
-            return null;
-        }
         if (!aceptaAviso) {
             error("Debes aceptar el aviso de privacidad");
             return null;

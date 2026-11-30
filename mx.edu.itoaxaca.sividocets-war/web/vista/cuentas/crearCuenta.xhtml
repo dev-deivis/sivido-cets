@@ -26,13 +26,14 @@
                 </div>
 
                 <h:form id="formCrearCuenta">
-                    <p:messages id="mensajes" closable="true"/>
+                    <p:messages id="mensajes" globalOnly="true" closable="true"/>
 
                     <div class="campo">
                         <p:outputLabel for="nombre" indicateRequired="false">Nombre completo <span class="requerido">*</span></p:outputLabel>
                         <p:inputText id="nombre" value="#{cuentasController.usuario.nombreCompleto}" required="true"
                                      requiredMessage="Escribe tu nombre completo"
                                      placeholder="Ej. María Elena Jiménez Bautista"/>
+                        <p:message for="nombre"/>
                         <span class="ayuda"><i class="pi pi-info-circle"></i> Escribe tu nombre tal como aparece en tu identificación oficial.</span>
                     </div>
                     <div class="grid grid-2" style="gap:0 1rem">
@@ -40,8 +41,11 @@
                             <p:outputLabel for="telefono" indicateRequired="false">Teléfono de contacto <span class="requerido">*</span></p:outputLabel>
                             <p:inputText id="telefono" value="#{cuentasController.usuario.telefono}" required="true"
                                          requiredMessage="Escribe tu teléfono"
-                                         placeholder="951 123 4567" maxlength="10"/>
-                            <span class="ayuda">10 dígitos</span>
+                                         placeholder="9511234567" maxlength="10">
+                                <f:validator validatorId="telefonoValidator"/>
+                            </p:inputText>
+                            <span class="ayuda">10 dígitos, sin espacios</span>
+                            <p:message for="telefono"/>
                         </div>
                         <div class="campo">
                             <p:outputLabel for="correo" indicateRequired="false">Correo electrónico <span class="requerido">*</span></p:outputLabel>
@@ -50,6 +54,7 @@
                                          placeholder="ejemplo@correo.com">
                                 <f:validator validatorId="correoValidator"/>
                             </p:inputText>
+                            <p:message for="correo"/>
                         </div>
                     </div>
                     <div class="grid grid-2" style="gap:0 1rem">
@@ -57,13 +62,21 @@
                             <p:outputLabel for="contrasena" indicateRequired="false">Contraseña <span class="requerido">*</span></p:outputLabel>
                             <p:password id="contrasena" value="#{cuentasController.usuario.passwordHash}" required="true"
                                         requiredMessage="Escribe una contraseña"
-                                        placeholder="••••••••" toggleMask="true"/>
+                                        placeholder="••••••••" toggleMask="true"
+                                        binding="#{contrasenaComp}">
+                                <f:validator validatorId="contrasenaValidator"/>
+                            </p:password>
+                            <p:message for="contrasena"/>
                         </div>
                         <div class="campo">
                             <p:outputLabel for="confirmar" indicateRequired="false">Confirmar contraseña <span class="requerido">*</span></p:outputLabel>
                             <p:password id="confirmar" value="#{cuentasController.confirmacion}" required="true"
                                         requiredMessage="Confirma tu contraseña"
-                                        placeholder="••••••••" toggleMask="true"/>
+                                        placeholder="••••••••" toggleMask="true">
+                                <f:attribute name="contrasena" value="#{contrasenaComp}"/>
+                                <f:validator validatorId="confirmacionContrasenaValidator"/>
+                            </p:password>
+                            <p:message for="confirmar"/>
                         </div>
                     </div>
 
@@ -73,6 +86,7 @@
                             <li><i class="pi pi-circle" style="font-size:10px"></i><span>Mínimo 8 caracteres</span></li>
                             <li><i class="pi pi-circle" style="font-size:10px"></i><span>Al menos una mayúscula y una minúscula</span></li>
                             <li><i class="pi pi-circle" style="font-size:10px"></i><span>Al menos un número</span></li>
+                            <li><i class="pi pi-circle" style="font-size:10px"></i><span>Al menos un símbolo (por ejemplo ! # $ % *)</span></li>
                         </ul>
                     </div>
 
