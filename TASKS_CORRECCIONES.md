@@ -18,7 +18,7 @@ Ramas (una por tarea, para que no choquen entre sí):
 
 | # | Tarea | HU | Esfuerzo | Responsable |
 |---|---|---|---|---|
-| 1 | Validar contraseña y correo al crear cuenta | HU-1.1 | Chico | [Galilea] |
+| 1 | Validar contraseña y correo al crear cuenta (hecha, D21) | HU-1.1 | Chico | [Galilea] → [Diego] |
 | 2 | Revelar nombre y contacto del donador al familiar tras confirmar interés (hecha, D19) | HU-1.4, HU-3.3 | **Grande** | [DAVID] |
 | 3 | Envío de historial a la institución externa con log | HU-7.2 | Mediano (o documentar) | [Alex] |
 | 4 | Enlace a la publicación en la notificación | HU-3.1 | Chico | [Diego] |
@@ -32,26 +32,28 @@ Ramas (una por tarea, para que no choquen entre sí):
 **La HU pide:** contraseña de mínimo 8 caracteres con mayúsculas, minúsculas, números y símbolos; el sistema impide la
 captura si falta un dato o el correo tiene formato inválido.
 
+**Estado:** hecha en `feature/hu-contrasena-correo` por [Diego] (teléfono: 10 dígitos, D21). Lo de abajo describe el estado antes de implementarla.
+
 **Hoy:** `crearCuenta.xhtml` ya valida el correo con `correoValidator` (existe `LnCuentas.correoValido`). La contraseña, su
 confirmación y el teléfono siguen sin validar, y la lista de reglas no menciona el símbolo.
 `CuentasController.registrarUsuario()` solo revisa que las dos contraseñas coincidan y el aviso de privacidad;
 `LnCuentas.registrarUsuario(Usuario)` solo revisa que el correo no exista. Con la contraseña `a` se crea la cuenta.
 
 **Qué hacer:**
-- [ ] `LnCuentas`: agregar solo `contrasenaValida(String)` con la regex `^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$`.
+- [x] `LnCuentas`: agregar solo `contrasenaValida(String)` con la regex `^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$`.
       `correoValido` ya existe: no lo dupliques.
-- [ ] `LnCuentas.registrarUsuario`: regresar `false` si `correoValido` o `contrasenaValida` fallan (el backend valida aunque la vista se salte).
-- [ ] `validadores/ContrasenaValidator` (`"contrasenaValidator"`): llama a `lnCuentas.contrasenaValida`. Mensaje: "La contraseña
+- [x] `LnCuentas.registrarUsuario`: regresar `false` si `correoValido` o `contrasenaValida` fallan (el backend valida aunque la vista se salte).
+- [x] `validadores/ContrasenaValidator` (`"contrasenaValidator"`): llama a `lnCuentas.contrasenaValida`. Mensaje: "La contraseña
       debe tener al menos 8 caracteres, con mayúscula, minúscula, número y símbolo".
-- [ ] `validadores/ConfirmacionContrasenaValidator`: compara con el campo contraseña recibido por `binding` + `<f:attribute name="contrasena" .../>`,
+- [x] `validadores/ConfirmacionContrasenaValidator`: compara con el campo contraseña recibido por `binding` + `<f:attribute name="contrasena" .../>`,
       igual que `DiasEsperaValidator` con el tipo. Mensaje: "Las contraseñas no coinciden". Quitar esa comparación de `CuentasController.registrarUsuario`.
-- [ ] Teléfono (decidir con el equipo): si la regla es 10 dígitos, `LnCuentas.telefonoValido` + `TelefonoValidator` con el mismo patrón;
+- [x] Teléfono (decidir con el equipo): si la regla es 10 dígitos, `LnCuentas.telefonoValido` + `TelefonoValidator` con el mismo patrón;
       anotarlo en `TASKS.md` sección 9.
-- [ ] `crearCuenta.xhtml`: `f:validator` en contraseña, confirmación (y teléfono si aplica), cada uno con su `p:message`; agregar
+- [x] `crearCuenta.xhtml`: `f:validator` en contraseña, confirmación (y teléfono si aplica), cada uno con su `p:message`; agregar
       "Al menos un símbolo" a la lista de reglas.
-- [ ] `CuentasController`: no agregar métodos `v*`; solo muestra el mensaje general si el Ln regresa `false`. Mantener "Ese correo
+- [x] `CuentasController`: no agregar métodos `v*`; solo muestra el mensaje general si el Ln regresa `false`. Mantener "Ese correo
       ya está registrado" y el aviso de privacidad.
-- [ ] No cambiar el login: las cuentas de prueba ya cumplen la regla y la validación solo aplica al registrar.
+- [x] No cambiar el login: las cuentas de prueba ya cumplen la regla y la validación solo aplica al registrar.
 
 **Terminado cuando:**
 - Contraseña `abc` → no crea la cuenta y dice por qué. `Abcdefg1` (sin símbolo) → no. `Abcdef1!` → sí.
