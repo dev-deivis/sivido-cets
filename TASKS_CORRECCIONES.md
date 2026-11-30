@@ -21,7 +21,7 @@ Ramas (una por tarea, para que no choquen entre sí):
 | 1 | Validar contraseña y correo al crear cuenta (hecha, D21) | HU-1.1 | Chico | [Galilea] → [Diego] |
 | 2 | Revelar nombre y contacto del donador al familiar tras confirmar interés (hecha, D19) | HU-1.4, HU-3.3 | **Grande** | [DAVID] |
 | 3 | Envío de historial a la institución externa con log | HU-7.2 | Mediano (o documentar) | [Alex] |
-| 4 | Enlace a la publicación en la notificación | HU-3.1 | Chico | [Diego] |
+| 4 | Enlace a la publicación en la notificación (hecha) | HU-3.1 | Chico | [Diego] |
 | 5 | HU nuevas para el PDF (constancia, exclusión permanente) | — | Documento | |
 | 6 | Ajustes de redacción del PDF (estatus, login) (hecha) | HU-1.2, HU-2.3, HU-6.4 | Documento | |
 
@@ -138,12 +138,14 @@ solo la información mínima y de donadores con consentimiento explícito, y dej
 
 **La HU pide:** la notificación incluye tipo de sangre, hospital y un enlace a la publicación.
 
+**Estado:** hecha en `feature/hu-enlace-notificacion`: botón "Ver publicación" en cada tarjeta con `uuidPublico`.
+
 **Hoy:** `notificaciones.xhtml` muestra tipo de sangre y hospital; no vi el enlace. Revisar también `confirmarInteres.xhtml`
 por si ya está ahí.
 
-- [ ] En cada tarjeta de `notificaciones.xhtml`, un `p:button` "Ver publicación" con `outcome` a
+- [x] En cada tarjeta de `notificaciones.xhtml`, un `p:button` "Ver publicación" con `outcome` a
       `/vista/publico/publicacion` y `f:param name="uuid" value="#{n.solicitudReposicionid.uuidPublico}"`.
-- [ ] No usar el id de la solicitud, siempre el UUID (D5).
+- [x] No usar el id de la solicitud, siempre el UUID (D5).
 
 **Terminado cuando:** el botón abre la ficha pública de esa solicitud; las solicitudes que ya no están Activas siguen
 fuera de la lista (#25).
