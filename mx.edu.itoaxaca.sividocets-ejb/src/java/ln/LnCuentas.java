@@ -70,8 +70,13 @@ public class LnCuentas {
     // passwordHash llega en texto plano y aquí se reemplaza por su hash.
     // El backend valida aunque la vista se salte los validadores.
     public boolean registrarUsuario(Usuario u) {
-        boolean valido = correoValido(u.getCorreo()) && contrasenaValida(u.getPasswordHash())
-                && telefonoValido(u.getTelefono()) && !usuarioF.existeCorreo(u.getCorreo());
+        if (!correoValido(u.getCorreo())) {
+            return false;
+        }
+        // Ya sabemos que no es null: se recorta antes de buscar repetidos y de guardar
+        u.setCorreo(u.getCorreo().trim());
+        boolean valido = contrasenaValida(u.getPasswordHash()) && telefonoValido(u.getTelefono())
+                && !usuarioF.existeCorreo(u.getCorreo());
         if (!valido) {
             return false;
         }
@@ -84,7 +89,9 @@ public class LnCuentas {
     // HU-1.2 Autenticación: u trae correo y passwordHash (texto plano) desde la vista.
     // Regresa el Usuario autenticado o null.
     public Usuario iniciarSesion(Usuario u) {
-        Usuario usuario = usuarioF.buscarPorCorreo(u.getCorreo());
+        // Se recorta igual que al registrar, porque el correo se guarda sin espacios
+        String correo = u.getCorreo() == null ? null : u.getCorreo().trim();
+        Usuario usuario = usuarioF.buscarPorCorreo(correo);
         boolean autenticado = autenticarse(usuario, u.getPasswordHash());
         return autenticado ? usuario : null;
     }
