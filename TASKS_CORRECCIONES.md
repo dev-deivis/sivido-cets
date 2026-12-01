@@ -111,26 +111,50 @@ otra vista. Ninguna pantalla del familiar muestra datos del donador, así que la
 **La HU pide:** compartir el historial de donación de un donador con la institución externa, solo con el mecanismo de HU-7.1,
 solo la información mínima y de donadores con consentimiento explícito, y dejar un log del intercambio.
 
-**Hoy:** no hay código que envíe nada ni que escriba en `IntercambioExterno`. El historial que se ve en HU-7.3
-(`historialExterno`) sale de datos de prueba. Existen las tablas `InstitucionExterna`, `IntercambioExterno` y
-`HistorialExterno`, y el campo de consentimiento de interoperabilidad en `Usuario`.
+**Hoy:**
+- HU-7.3 ya está: `donadores.xhtml` muestra "Historial compartido por instituciones externas" desde `HistorialExterno`,
+  separado del registro CETS y con mensaje si no hay datos. Los datos vienen del seed (institución 901 y donación externa
+  del 903).
+- Ya existen las tablas `InstitucionExterna`, `IntercambioExterno` (log: fechaIntercambio DATETIME, direccion
+  'Enviado'/'Recibido', estatus) y `HistorialExterno`. No hay que tocar la base.
+- Falta HU-7.2: nada escribe en `IntercambioExterno`.
+- Hueco: `Usuario.consentimientoInteroperabilidad` y `fechaConsentimiento` existen pero ninguna pantalla los usa; el donador
+  no puede dar el consentimiento.
 
-**Decidir primero (con el documento del spike de HU-7.1 en la mano):**
-[Alex] decide A o B con el equipo antes de empezar y lo anota en TASKS.md sección 9.
-- **Opción A, implementarlo mínimo:** `LnDonacion` (o un `LnInteroperabilidad`) con `enviarHistorial(Usuario donador,
-  InstitucionExterna institucion)`: exige consentimiento de interoperabilidad y que la institución esté activa, arma solo
-  fecha de donación e identificador mínimo, y guarda un renglón de log en `IntercambioExterno`. El "envío" puede ser el
-  registro del paquete más un botón en la ficha del donador (CETS). Revisar primero las columnas reales de la entidad.
-- **Opción B, documentarlo:** dejar HU-7.2 como prototipo conceptual (sin pantalla, ya estaba sin secuencia) y escribir en el
-  documento qué se haría. Solo es válida si el profe la acepta como alcance.
+**Decisión: opción A, envío simulado.** No hay institución real con endpoint, así que el prototipo arma el paquete mínimo,
+lo deja descargable como JSON y lo registra en el log. La API REST queda como siguiente paso cuando exista un convenio.
+Anotarla en TASKS.md sección 9 como D22.
 
-- [ ] Elegir A o B y anotarlo en `TASKS.md` sección 9.
-- [ ] Si es A: plan primero, método en el Ln, botón en `donadores.xhtml`, log, casilla de prueba y secuencia pendiente.
+**Qué hacer** (rama `feature/hu-7-2-intercambio`, regla de validadores D20 donde aplique):
+- [ ] Consentimiento en `miPerfil.xhtml`: segundo toggle "Autorizo compartir mi historial de donación con instituciones de
+      salud participantes" ligado a `perfil.usuario.consentimientoInteroperabilidad`, apagado por defecto (opt-in, igual
+      que consentimientoContacto). En `LnCuentas.guardarPerfilClinico`: `fechaConsentimiento = new Date()` al activarlo y
+      `null` al apagarlo.
+- [ ] `LnInteroperabilidad` nuevo (no en LnDonacion, para evitar dependencias circulares) con
+      `enviarHistorial(Usuario donador, InstitucionExterna institucion)`:
+  - Rechaza con mensaje claro si no hay consentimiento, si la institución no está activa o si el donador no tiene donaciones.
+  - Arma el paquete mínimo: identificador SIVIDO, tipo de sangre y fechas de donación. Nunca nombre, teléfono, correo ni
+    ubicación.
+  - Guarda en `IntercambioExterno`: institución, donador, fechaIntercambio = ahora, direccion = 'Enviado',
+    estatus = 'Enviado'.
+  - Métodos para listar instituciones activas y los intercambios de un donador.
+- [ ] Ficha del donador (`donadores.xhtml`, CETS): `p:selectOneMenu` con instituciones activas y botón "Enviar historial".
+      Debajo, tabla de intercambios del donador (fecha y hora en America/Mexico_City, institución, estatus).
+- [ ] Descarga del paquete como archivo JSON con `p:fileDownload` (lo arma el Ln; el controller solo lo entrega).
+- [ ] Seed (`datos_prueba.sql`): `consentimientoInteroperabilidad = TRUE` y `fechaConsentimiento` para el 903; otro donador
+      queda sin consentimiento para mostrar el rechazo. Revisar que `limpiar_datos_prueba.sql` borre los
+      `IntercambioExterno` de prueba. Tras el SQL: Run.
+- [ ] Documento corto del spike HU-7.1: mecanismo elegido (archivo JSON), por qué (sin convenio ni endpoint real) y
+      siguiente paso (API REST).
+- [ ] Casilla de pruebas en TASKS.md sección 8 y secuencia pendiente del .vpp.
 
-**Terminado cuando (A):**
-- Sin consentimiento de interoperabilidad no se envía y se explica por qué.
-- Con consentimiento queda un renglón en `IntercambioExterno` con fecha, institución y donador.
-- Solo se comparte la información mínima.
+**Terminado cuando:**
+- Sin consentimiento no se envía y se explica por qué; no queda renglón en el log.
+- Con consentimiento queda un renglón en `IntercambioExterno` con fecha y hora, institución y donador, y aparece en la
+  tabla de la ficha.
+- El JSON solo trae identificador, tipo de sangre y fechas de donación (revisarlo abriéndolo).
+- El donador puede activar y desactivar el consentimiento en miPerfil y se guarda la fecha.
+- HU-7.3 sigue igual.
 
 ---
 
