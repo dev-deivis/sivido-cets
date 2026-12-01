@@ -733,7 +733,7 @@ public List<String> receptoresCompatibles(PerfilClinico p)   // "puedes donar a.
 - [x] Pruebas HTTP (41 comprobaciones, todas OK; el script crea y borra su propio usuario): perfil nuevo y actualizado, tipo o
       Rh vacíos, ubicación inválida o incompleta, redondeo a 6 decimales, consentimiento, datos de solo lectura y sin sesión
       o con rol equivocado
-- [ ] Revisión visual en el navegador, incluido el botón "Usar mi ubicación" con permiso aceptado y denegado
+- [x] Revisión visual en el navegador, incluido el botón "Usar mi ubicación" con permiso aceptado y denegado
 
 ---
 
@@ -798,7 +798,7 @@ Cambiar el radio **no** modifica grupo, Rh ni ubicación.
       El radio inválido (7) lo rechaza la validación de JSF (no está en la lista del selector); la rama `validarRadio` falsa del
       Ln no se puede forzar por HTTP
 - [x] Avisar a [Alex] cuando esté en `main` (reemplaza su selector, D7)
-- [ ] Revisión visual en el navegador (el selector `p:selectOneButton` y los mensajes)
+- [x] Revisión visual en el navegador (el selector `p:selectOneButton` y los mensajes)
 
 ---
 
@@ -2181,10 +2181,10 @@ Lo que sigue **no** es un fallo de esa pasada: son límites aceptados.
   - `cets/donadores` (#13): motivo válido (marca); vacío, solo espacios y 201 caracteres (mensaje dentro del diálogo, que se reabre).
   - Correo inválido (`juan@prueba`, `juan`, `juan@`) en `crearCuenta`, `iniciarSesion` y `loginInstitucional`: "El correo no tiene un formato válido"; válidos (`donador1@prueba.mx`, `admin@cets.oaxaca.gob.mx`) siguen entrando; vacío: "Escribe tu correo".
   - Ningún mensaje duplicado.
-- [ ] **Limpieza previa a la revisión (buscador de `solicitudesActivas`, miPerfil):**
+- [x] **Limpieza previa a la revisión (buscador de `solicitudesActivas`, miPerfil):**
   - Buscador: `0901` encuentra la 901; `civil` (minúsculas) encuentra las del hospital; `xyz` muestra "No hay solicitudes con esos filtros" y contadores en 0; vacío muestra todas; combinado con Estatus/Grupo/Rh; píldora "Búsqueda"; "Limpiar todos" la borra; Enter envía "Refrescar"; el paginador sigue funcionando.
   - `miPerfil` del donador: ya no sale "Recibir avisos"; el toggle de contacto se ve bien y se guarda encendido y apagado.
-- [ ] **HU-7.2 Envío del historial a una institución externa (D22):**
+- [x] **HU-7.2 Envío del historial a una institución externa (D22):**
   - Con sesión CETS, `cets/donadores?id=903` muestra "Autorizó compartir" y el combo con "Banco de Sangre externo (prueba)" (la institución inactiva 902 no aparece).
   - Elegir la institución y "Enviar historial": mensaje de éxito, se descarga `sivido-historial-903.json` y la tabla de intercambios muestra un renglón nuevo (fecha y hora de México, institución, estatus Enviado) sin recargar. SQL: `SELECT * FROM IntercambioExterno WHERE Usuarioid = 903;` → `direccion` y `estatus` = 'Enviado'.
   - Abrir el JSON: solo `identificadorSivido`, `tipoSanguineo` ("O-") y `fechasDonacion`; sin nombre, teléfono, correo ni ubicación.
