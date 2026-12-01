@@ -876,3 +876,11 @@ body .ui-toggleswitch.ui-state-disabled .ui-toggleswitch-slider { cursor: not-al
     .tarjeta { box-shadow: none !important; border: 1px solid #ccc !important; break-inside: avoid; }
     .grid-principal { display: block !important; }
 }
+
+/* -- Requisitos de contraseña en crearCuenta: verde al cumplir, rojo si intenta enviar sin cumplir -- */
+.requisitos li > .pi-circle::before, .requisitos li span { transition: background-color .15s, color .15s; }
+.requisitos li.cumple > .pi-circle::before { background: var(--verde); }
+.requisitos li.cumple span { color: var(--verde); font-weight: 600; }
+.requisitos.revisar li:not(.cumple) span { color: var(--rojo); font-weight: 700; }
+/* Confirmar contraseña: contorno verde cuando coincide (el rojo lo pone ui-state-error) */
+body .ui-inputfield.campo-ok, body .ui-inputfield.campo-ok:focus { border-color: var(--verde) !important; box-shadow: 0 0 0 3px var(--verde-claro) !important; }
