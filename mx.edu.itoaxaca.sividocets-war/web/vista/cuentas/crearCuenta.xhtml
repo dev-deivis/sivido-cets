@@ -82,11 +82,12 @@
 
                     <div class="tarjeta-plana mb-2">
                         <strong class="texto-chico"><i class="pi pi-shield texto-rojo"></i> La contraseña debe tener:</strong>
-                        <ul class="lista-iconos mt-1 texto-chico" style="gap:.3rem">
-                            <li><i class="pi pi-circle" style="font-size:10px"></i><span>Mínimo 8 caracteres</span></li>
-                            <li><i class="pi pi-circle" style="font-size:10px"></i><span>Al menos una mayúscula y una minúscula</span></li>
-                            <li><i class="pi pi-circle" style="font-size:10px"></i><span>Al menos un número</span></li>
-                            <li><i class="pi pi-circle" style="font-size:10px"></i><span>Al menos un símbolo (por ejemplo ! # $ % *)</span></li>
+                        <!-- Se marcan en verde en tiempo real conforme la contraseña cumple cada regla (misma regla que LnCuentas.contrasenaValida) -->
+                        <ul id="requisitosContrasena" class="lista-iconos requisitos mt-1 texto-chico" style="gap:.3rem">
+                            <li data-regla="largo"><i class="pi pi-circle" style="font-size:10px"></i><span>Mínimo 8 caracteres</span></li>
+                            <li data-regla="mayusMinus"><i class="pi pi-circle" style="font-size:10px"></i><span>Al menos una mayúscula y una minúscula</span></li>
+                            <li data-regla="numero"><i class="pi pi-circle" style="font-size:10px"></i><span>Al menos un número</span></li>
+                            <li data-regla="simbolo"><i class="pi pi-circle" style="font-size:10px"></i><span>Al menos un símbolo (por ejemplo ! # $ % *)</span></li>
                         </ul>
                     </div>
 
@@ -99,6 +100,79 @@
                     <p:commandButton value="Crear cuenta" icon="pi pi-user-plus" styleClass="boton-bloque"
                                      action="#{cuentasController.registrarUsuario}" ajax="false"/>
                 </h:form>
+                <script type="text/javascript">
+                    // HU-1.1: requisitos y confirmación de la contraseña en tiempo real.
+                    // El servidor vuelve a validar con contrasenaValidator y confirmacionContrasenaValidator.
+                    (function () {
+                        var form = document.getElementById('formCrearCuenta');
+                        var campo = document.querySelector('input[name="formCrearCuenta:contrasena"]');
+                        var confirmar = document.querySelector('input[name="formCrearCuenta:confirmar"]');
+                        var lista = document.getElementById('requisitosContrasena');
+                        if (!form || !campo || !confirmar || !lista) { return; }
+                        var reglas = {
+                            largo: function (v) { return v.length &gt;= 8; },
+                            mayusMinus: function (v) { return /[a-z]/.test(v) &amp;&amp; /[A-Z]/.test(v); },
+                            numero: function (v) { return /[0-9]/.test(v); },
+                            simbolo: function (v) { return /[^A-Za-z0-9]/.test(v); }
+                        };
+
+                        // Mensaje "no coinciden" con el mismo aspecto que p:message, debajo de Confirmar contraseña
+                        var campoConfirmar = confirmar.closest('.campo');
+                        var aviso = document.createElement('div');
+                        aviso.className = 'ui-message ui-staticmessage ui-message-error ui-widget ui-corner-all';
+                        aviso.innerHTML = '&lt;span class="ui-message-error-icon"&gt;&lt;/span&gt;'
+                                + '&lt;span class="ui-message-error-detail"&gt;Las contraseñas no coinciden&lt;/span&gt;';
+                        aviso.style.display = 'none';
+                        campoConfirmar.appendChild(aviso);
+
+                        function revisar() {
+                            var v = campo.value, todas = true;
+                            lista.querySelectorAll('li[data-regla]').forEach(function (li) {
+                                var ok = reglas[li.getAttribute('data-regla')](v);
+                                li.classList.toggle('cumple', ok);
+                                todas = todas &amp;&amp; ok;
+                            });
+                            if (todas) { lista.classList.remove('revisar'); campo.classList.remove('ui-state-error'); }
+                            return todas;
+                        }
+
+                        // Vacía: sin color ni aviso. Distinta: contorno rojo y aviso. Igual: contorno verde.
+                        function revisarConfirmacion() {
+                            var c = confirmar.value;
+                            var coinciden = c === campo.value;
+                            // El mensaje que dejó el servidor se quita en cuanto el usuario vuelve a escribir
+                            campoConfirmar.querySelectorAll('.ui-message').forEach(function (m) {
+                                if (m !== aviso) { m.style.display = 'none'; }
+                            });
+                            confirmar.classList.toggle('ui-state-error', c.length &gt; 0 &amp;&amp; !coinciden);
+                            confirmar.classList.toggle('campo-ok', c.length &gt; 0 &amp;&amp; coinciden);
+                            aviso.style.display = (c.length &gt; 0 &amp;&amp; !coinciden) ? '' : 'none';
+                            return c.length === 0 || coinciden;
+                        }
+
+                        campo.addEventListener('input', function () {
+                            revisar();
+                            if (confirmar.value.length &gt; 0) { revisarConfirmacion(); }
+                        });
+                        confirmar.addEventListener('input', revisarConfirmacion);
+
+                        // Campos vacíos: el servidor muestra "Escribe una contraseña" / "Confirma tu contraseña".
+                        // Contraseña incompleta o que no coincide: no envía y resalta lo que falta.
+                        form.addEventListener('submit', function (e) {
+                            var okContrasena = campo.value.length === 0 || revisar();
+                            var okConfirmar = revisarConfirmacion();
+                            if (!okContrasena) {
+                                lista.classList.add('revisar');
+                                campo.classList.add('ui-state-error');
+                            }
+                            if (!okContrasena || !okConfirmar) {
+                                e.preventDefault();
+                                (okContrasena ? confirmar : campo).focus();
+                            }
+                        });
+                        revisar();
+                    })();
+                </script>
 
                 <div class="division-texto">¿Ya tienes cuenta?</div>
                 <div class="opcion-acceso">
