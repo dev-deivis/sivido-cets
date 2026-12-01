@@ -7,7 +7,9 @@ package acceso_datos;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import java.util.List;
 import modelo.IntercambioExterno;
+import modelo.Usuario;
 
 /**
  *
@@ -27,5 +29,13 @@ public class IntercambioExternoFacade extends AbstractFacade<IntercambioExterno>
     public IntercambioExternoFacade() {
         super(IntercambioExterno.class);
     }
-    
+
+    // HU-7.2: log de intercambios del donador, el más reciente primero
+    public List<IntercambioExterno> buscarPorDonador(Usuario u) {
+        return getEntityManager()
+                .createQuery("SELECT i FROM IntercambioExterno i WHERE i.usuarioid = :u "
+                        + "ORDER BY i.fechaIntercambio DESC, i.id DESC", IntercambioExterno.class)
+                .setParameter("u", u)
+                .getResultList();
+    }
 }

@@ -6,22 +6,32 @@ import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.Serializable;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import ln.LnDonacion;
+import ln.LnInteroperabilidad;
 import ln.LnPanelCETS;
 import modelo.HistorialClinico;
 import modelo.HistorialExterno;
+import modelo.InstitucionExterna;
+import modelo.IntercambioExterno;
 import modelo.PersonalCETS;
 import modelo.RegistroDonacion;
 import modelo.SolicitudReposicion;
 import modelo.Usuario;
+import org.primefaces.PrimeFaces;
+import org.primefaces.model.DefaultStreamedContent;
+import org.primefaces.model.StreamedContent;
 
 /**
  * Controller del paquete donaciones (ControlDonacion → LnDonacion).
- * Vistas: cets/capturarDonacion (HU-5.1) y cets/donadores (HU-5.4, HU-7.3).
+ * Vistas: cets/capturarDonacion (HU-5.1) y cets/donadores (HU-5.4, HU-7.3, HU-7.2).
+ * HU-7.2 (envío del historial a una institución externa) usa LnInteroperabilidad.
  * La vista llena las entidades: #{donacionController.registro.campo} y .criterio.nombreCompleto.
  *
  * @author Galilea
@@ -37,6 +47,9 @@ public class DonacionController implements Serializable {
 
     @EJB
     private LnPanelCETS lnPanelCETS;          // HU-5.1: combo de solicitudes activas (HU-6.2)
+
+    @EJB
+    private LnInteroperabilidad lnInteroperabilidad;   // HU-7.2: envío del historial a instituciones externas
 
     @Inject
     private SesionController sesion;
@@ -65,6 +78,14 @@ public class DonacionController implements Serializable {
     // #13: la vista llena exclusion.diagnostico (motivo); exclusionRegistrada = registro ya guardado
     private HistorialClinico exclusion;
     private HistorialClinico exclusionRegistrada;
+
+    // HU-7.2: la vista llena institucionEnvio.id (combo); instituciones activas y log de intercambios del donador.
+    // El paquete enviado se guarda como texto (no como StreamedContent, que no es Serializable) para la descarga.
+    private InstitucionExterna institucionEnvio = new InstitucionExterna();
+    private List<InstitucionExterna> institucionesActivas = new ArrayList<>();
+    private List<IntercambioExterno> intercambios = new ArrayList<>();
+    private String paqueteJson;
+    private String nombreArchivoEnvio;
 
     public DonacionController() {
         registro = new RegistroDonacion();
@@ -110,6 +131,35 @@ public class DonacionController implements Serializable {
         puedeDonar = lnDonacion.esElegible(donador);
         motivoRechazo = lnDonacion.motivoRechazoDonacion(donador, null);     // D18: botón "Registrar donación" de la ficha
         exclusionRegistrada = lnDonacion.obtenerExclusion(donador);          // #13: motivo y fecha de la exclusión
+        institucionesActivas = lnInteroperabilidad.listarInstitucionesActivas();   // HU-7.2
+        intercambios = lnInteroperabilidad.obtenerIntercambios(donador);           // HU-7.2: log del donador
+    }
+
+    // HU-7.2 Enviar historial (simulado, D22). La vista llena institucionEnvio.id. Si el Ln lo rechaza, muestra el motivo
+    // y no deja renglón en el log; si lo envía, avisa a la vista (callback "enviado") para que descargue el JSON.
+    public void enviarHistorial() throws IOException {
+        if (!sesionCETSValida()) {
+            return;
+        }
+        paqueteJson = lnInteroperabilidad.enviarHistorial(donador, institucionEnvio);
+        if (paqueteJson == null) {
+            error(lnInteroperabilidad.motivoRechazoEnvio(donador, institucionEnvio));
+        } else {
+            nombreArchivoEnvio = lnInteroperabilidad.nombreArchivo(donador);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO,
+                    "Historial enviado a " + nombreInstitucionEnvio() + ". Quedó registrado en el log de intercambios.", null));
+            PrimeFaces.current().ajax().addCallbackParam("enviado", true);
+        }
+        intercambios = lnInteroperabilidad.obtenerIntercambios(donador);
+    }
+
+    private String nombreInstitucionEnvio() {
+        for (InstitucionExterna i : institucionesActivas) {
+            if (i.getId() != null && i.getId().equals(institucionEnvio.getId())) {
+                return i.getNombreInstitucion();
+            }
+        }
+        return "la institución seleccionada";
     }
 
     // #13 Marcar exclusión permanente (diálogo de la ficha). La vista llena exclusion.diagnostico (motivo);
@@ -303,5 +353,36 @@ public class DonacionController implements Serializable {
 
     public List<HistorialExterno> getHistorialExterno() {
         return historialExterno;
+    }
+
+    public InstitucionExterna getInstitucionEnvio() {
+        return institucionEnvio;
+    }
+
+    public void setInstitucionEnvio(InstitucionExterna institucionEnvio) {
+        this.institucionEnvio = institucionEnvio;
+    }
+
+    public List<InstitucionExterna> getInstitucionesActivas() {
+        return institucionesActivas;
+    }
+
+    public List<IntercambioExterno> getIntercambios() {
+        return intercambios;
+    }
+
+    // HU-7.2 Descarga del paquete (p:fileDownload del botón oculto, que se pulsa tras el envío). El Ln armó el JSON;
+    // aquí solo se entrega. Null si todavía no se envió nada.
+    public StreamedContent getArchivoEnvio() {
+        if (paqueteJson == null) {
+            return null;
+        }
+        byte[] bytes = paqueteJson.getBytes(StandardCharsets.UTF_8);
+        return DefaultStreamedContent.builder()
+                .name(nombreArchivoEnvio)
+                .contentType("application/json")
+                .contentLength((long) bytes.length)
+                .stream(() -> new ByteArrayInputStream(bytes))
+                .build();
     }
 }

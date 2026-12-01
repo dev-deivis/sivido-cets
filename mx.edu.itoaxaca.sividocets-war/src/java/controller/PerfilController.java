@@ -18,8 +18,8 @@ import modelo.Usuario;
 /**
  * Controller de cuentas/miPerfil (HU-1.3, HU-3.4 y consentimiento de contacto, HU-1.4). Usa LnCuentas.
  * Es @ViewScoped (no parte de CuentasController, @RequestScoped): el perfil se conserva entre clics.
- * La vista llena perfil.* (tipoSanguineo, factorRh, radioNotificacion, latitud, longitud) y
- * perfil.usuario.consentimientoContacto.
+ * La vista llena perfil.* (tipoSanguineo, factorRh, radioNotificacion, latitud, longitud),
+ * perfil.usuario.consentimientoContacto y perfil.usuario.consentimientoInteroperabilidad (HU-7.2).
  *
  * @author eldeivis
  */

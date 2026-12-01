@@ -9,7 +9,7 @@
 --   Hospital           901..905 (solo si ninguna solicitud real los usa)
 --   SolicitudReposicion 901, 902, 903 + las que haya creado el usuario 902..904 desde la app
 --   CriterioExclusion  901..904
---   InstitucionExterna 901
+--   InstitucionExterna 901, 902
 -- No toca ningún otro registro. Las referencias de datos reales hacia datos
 -- de prueba que admiten NULL se ponen en NULL en vez de borrarse.
 --
@@ -75,9 +75,10 @@ DELETE FROM HistorialClinico
  WHERE Usuarioid IN (901, 902, 903, 904) OR PersonalCETSUsuarioid = 901;
 
 -- 6) Interoperabilidad
-DELETE FROM HistorialExterno   WHERE Usuarioid IN (901, 902, 903, 904) OR InstitucionExternaid = 901;
-DELETE FROM IntercambioExterno WHERE Usuarioid IN (901, 902, 903, 904) OR InstitucionExternaid = 901;
-DELETE FROM InstitucionExterna WHERE id = 901;
+-- IntercambioExterno (log de HU-7.2): se borran los de los usuarios de prueba y los de las instituciones de prueba
+DELETE FROM HistorialExterno   WHERE Usuarioid IN (901, 902, 903, 904) OR InstitucionExternaid IN (901, 902);
+DELETE FROM IntercambioExterno WHERE Usuarioid IN (901, 902, 903, 904) OR InstitucionExternaid IN (901, 902);
+DELETE FROM InstitucionExterna WHERE id IN (901, 902);
 
 -- 7) Solicitudes (las reales atendidas por el personal de prueba solo se desligan)
 UPDATE SolicitudReposicion SET PersonalCETSUsuarioid = NULL

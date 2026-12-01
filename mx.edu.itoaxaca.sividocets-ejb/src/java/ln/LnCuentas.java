@@ -117,7 +117,8 @@ public class LnCuentas {
         return perfil;
     }
 
-    // HU-1.3 p trae tipoSanguineo, factorRh, latitud/longitud (opcionales) y p.usuario.consentimientoContacto.
+    // HU-1.3 p trae tipoSanguineo, factorRh, latitud/longitud (opcionales), p.usuario.consentimientoContacto y
+    // p.usuario.consentimientoInteroperabilidad (HU-7.2).
     // Crea o actualiza (el radio solo con configurarRadio); false si algo no es válido, sin guardar nada.
     public boolean guardarPerfilClinico(PerfilClinico p) {
         boolean valido = validarTipoSangre(p) && validarUbicacion(p)
@@ -135,6 +136,13 @@ public class LnCuentas {
         }
 
         usuario.setConsentimientoContacto(p.getUsuario().getConsentimientoContacto());
+        // HU-7.2 Consentimiento de interoperabilidad: la fecha solo cambia cuando el valor cambia (al activarlo se
+        // guarda el momento; al apagarlo, null). Guardar el perfil con el consentimiento ya activo no la reinicia.
+        boolean consentimientoInterop = p.getUsuario().getConsentimientoInteroperabilidad();
+        if (consentimientoInterop != usuario.getConsentimientoInteroperabilidad()) {
+            usuario.setConsentimientoInteroperabilidad(consentimientoInterop);
+            usuario.setFechaConsentimiento(consentimientoInterop ? new Date() : null);
+        }
         usuarioF.edit(usuario);
 
         boolean nuevo = perfil == null;

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Mi perfil — HU-1.3 (perfil clínico), HU-3.4 (radio), "Usar mi ubicación" (D1) y consentimiento (D8).
+<!-- Mi perfil — HU-1.3 (perfil clínico), HU-3.4 (radio), "Usar mi ubicación" (D1), consentimiento (D8)
+     y consentimiento de interoperabilidad (HU-7.2).
      La vista llena la entidad #{perfilController.perfil}. Sesión de usuario: plantillaUsuario
      (preRenderView → verificar) y, antes de consultar la BD, perfilController.cargarPerfil. -->
 <!DOCTYPE html>
@@ -140,12 +141,27 @@
                     <!-- Privacidad (D8) -->
                     <div class="tarjeta">
                         <div class="tarjeta-cabecera"><h2><i class="pi pi-shield texto-rojo"></i> Privacidad</h2></div>
-                        <div class="preferencia mb-0">
+                        <div class="preferencia">
                             <div>
                                 <strong>Compartir mi contacto solo cuando yo confirme interés</strong>
                                 <p>Apagado por defecto. Si lo activas, el familiar que creó la solicitud donde confirmes tu interés verá tu teléfono y correo. Si no, solo verá tu nombre y tu tipo de sangre. Tu ubicación nunca se comparte.</p>
                             </div>
                             <p:toggleSwitch id="consentimientoContacto" value="#{perfilController.perfil.usuario.consentimientoContacto}"/>
+                        </div>
+                        <!-- HU-7.2: consentimiento de interoperabilidad (opt-in, apagado por defecto) -->
+                        <div class="preferencia mb-0">
+                            <div>
+                                <strong>Autorizo compartir mi historial de donación con instituciones de salud participantes</strong>
+                                <p>Apagado por defecto. Si lo activas, el CETS podrá enviar a una institución de salud participante solo tu identificador de SIVIDO, tu tipo de sangre y las fechas de tus donaciones. Nunca se envían tu nombre, teléfono, correo ni ubicación. Puedes apagarlo cuando quieras.</p>
+                                <ui:fragment rendered="#{not empty perfilController.perfil.usuario.fechaConsentimiento}">
+                                    <p class="texto-chico mt-1"><i class="pi pi-check-circle"></i> Autorizado el
+                                        <h:outputText value="#{perfilController.perfil.usuario.fechaConsentimiento}">
+                                            <f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="America/Mexico_City"/>
+                                        </h:outputText>
+                                    </p>
+                                </ui:fragment>
+                            </div>
+                            <p:toggleSwitch id="consentimientoInteroperabilidad" value="#{perfilController.perfil.usuario.consentimientoInteroperabilidad}"/>
                         </div>
                     </div>
                 </div>

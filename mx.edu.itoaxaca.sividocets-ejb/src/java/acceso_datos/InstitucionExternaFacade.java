@@ -7,6 +7,7 @@ package acceso_datos;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import java.util.List;
 import modelo.InstitucionExterna;
 
 /**
@@ -27,5 +28,12 @@ public class InstitucionExternaFacade extends AbstractFacade<InstitucionExterna>
     public InstitucionExternaFacade() {
         super(InstitucionExterna.class);
     }
-    
+
+    // HU-7.2: instituciones a las que se puede enviar un historial (solo las activas)
+    public List<InstitucionExterna> buscarActivas() {
+        return getEntityManager()
+                .createQuery("SELECT i FROM InstitucionExterna i WHERE i.activa = TRUE "
+                        + "ORDER BY i.nombreInstitucion", InstitucionExterna.class)
+                .getResultList();
+    }
 }
