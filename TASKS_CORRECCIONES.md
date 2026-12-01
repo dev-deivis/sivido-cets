@@ -20,7 +20,7 @@ Ramas (una por tarea, para que no choquen entre sí):
 |---|---|---|---|---|
 | 1 | Validar contraseña y correo al crear cuenta (hecha, D21) | HU-1.1 | Chico | [Galilea] → [Diego] |
 | 2 | Revelar nombre y contacto del donador al familiar tras confirmar interés (hecha, D19) | HU-1.4, HU-3.3 | **Grande** | [DAVID] |
-| 3 | Envío de historial a la institución externa con log | HU-7.2 | Mediano (o documentar) | [Alex] |
+| 3 | Envío de historial a la institución externa con log (hecha, D22) | HU-7.2 | Mediano (o documentar) | [Alex] |
 | 4 | Enlace a la publicación en la notificación (hecha) | HU-3.1 | Chico | [Diego] |
 | 5 | HU nuevas para el PDF (constancia, exclusión permanente) | — | Documento | |
 | 6 | Ajustes de redacción del PDF (estatus, login) (hecha) | HU-1.2, HU-2.3, HU-6.4 | Documento | |
@@ -108,6 +108,8 @@ otra vista. Ninguna pantalla del familiar muestra datos del donador, así que la
 
 ## Tarea 3 — Envío del historial a la institución externa (HU-7.2) — [Alex]
 
+**Estado:** hecha (D22). LnInteroperabilidad, consentimiento en miPerfil y envío con log y JSON desde la ficha del donador.
+
 **La HU pide:** compartir el historial de donación de un donador con la institución externa, solo con el mecanismo de HU-7.1,
 solo la información mínima y de donadores con consentimiento explícito, y dejar un log del intercambio.
 
@@ -126,11 +128,11 @@ lo deja descargable como JSON y lo registra en el log. La API REST queda como si
 Anotarla en TASKS.md sección 9 como D22.
 
 **Qué hacer** (rama `feature/hu-7-2-intercambio`, regla de validadores D20 donde aplique):
-- [ ] Consentimiento en `miPerfil.xhtml`: segundo toggle "Autorizo compartir mi historial de donación con instituciones de
+- [x] Consentimiento en `miPerfil.xhtml`: segundo toggle "Autorizo compartir mi historial de donación con instituciones de
       salud participantes" ligado a `perfil.usuario.consentimientoInteroperabilidad`, apagado por defecto (opt-in, igual
       que consentimientoContacto). En `LnCuentas.guardarPerfilClinico`: `fechaConsentimiento = new Date()` al activarlo y
       `null` al apagarlo.
-- [ ] `LnInteroperabilidad` nuevo (no en LnDonacion, para evitar dependencias circulares) con
+- [x] `LnInteroperabilidad` nuevo (no en LnDonacion, para evitar dependencias circulares) con
       `enviarHistorial(Usuario donador, InstitucionExterna institucion)`:
   - Rechaza con mensaje claro si no hay consentimiento, si la institución no está activa o si el donador no tiene donaciones.
   - Arma el paquete mínimo: identificador SIVIDO, tipo de sangre y fechas de donación. Nunca nombre, teléfono, correo ni
@@ -138,15 +140,15 @@ Anotarla en TASKS.md sección 9 como D22.
   - Guarda en `IntercambioExterno`: institución, donador, fechaIntercambio = ahora, direccion = 'Enviado',
     estatus = 'Enviado'.
   - Métodos para listar instituciones activas y los intercambios de un donador.
-- [ ] Ficha del donador (`donadores.xhtml`, CETS): `p:selectOneMenu` con instituciones activas y botón "Enviar historial".
+- [x] Ficha del donador (`donadores.xhtml`, CETS): `p:selectOneMenu` con instituciones activas y botón "Enviar historial".
       Debajo, tabla de intercambios del donador (fecha y hora en America/Mexico_City, institución, estatus).
-- [ ] Descarga del paquete como archivo JSON con `p:fileDownload` (lo arma el Ln; el controller solo lo entrega).
-- [ ] Seed (`datos_prueba.sql`): `consentimientoInteroperabilidad = TRUE` y `fechaConsentimiento` para el 903; otro donador
+- [x] Descarga del paquete como archivo JSON con `p:fileDownload` (lo arma el Ln; el controller solo lo entrega).
+- [x] Seed (`datos_prueba.sql`): `consentimientoInteroperabilidad = TRUE` y `fechaConsentimiento` para el 903; otro donador
       queda sin consentimiento para mostrar el rechazo. Revisar que `limpiar_datos_prueba.sql` borre los
       `IntercambioExterno` de prueba. Tras el SQL: Run.
-- [ ] Documento corto del spike HU-7.1: mecanismo elegido (archivo JSON), por qué (sin convenio ni endpoint real) y
+- [x] Documento corto del spike HU-7.1: mecanismo elegido (archivo JSON), por qué (sin convenio ni endpoint real) y
       siguiente paso (API REST).
-- [ ] Casilla de pruebas en TASKS.md sección 8 y secuencia pendiente del .vpp.
+- [x] Casilla de pruebas en TASKS.md sección 8 y secuencia pendiente del .vpp.
 
 **Terminado cuando:**
 - Sin consentimiento no se envía y se explica por qué; no queda renglón en el log.
