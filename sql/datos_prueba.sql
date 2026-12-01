@@ -108,10 +108,16 @@ INSERT INTO HistorialClinico (id, diagnostico, fechaDeteccion, observaciones, Us
 UPDATE Usuario SET exclusionPermanente = TRUE WHERE id = 904;
 
 -- Historial externo (HU-7.3)
+-- 901 activa (aparece en el combo de HU-7.2); 902 inactiva (no aparece: el Ln también la rechaza)
 INSERT INTO InstitucionExterna (id, nombreInstitucion, tipoConexion, contactoTecnico, activa) VALUES
- (901, 'Banco de Sangre externo (prueba)', 'API REST', 'soporte@prueba.mx', TRUE);
+ (901, 'Banco de Sangre externo (prueba)', 'API REST', 'soporte@prueba.mx', TRUE),
+ (902, 'Hospital externo inactivo (prueba)', 'Archivo JSON', 'soporte@prueba.mx', FALSE);
 INSERT INTO HistorialExterno (id, Usuarioid, InstitucionExternaid, fechaDonacion, observaciones) VALUES
  (901, 903, 901, '2025-03-10', 'Donación registrada en otra institución');
+
+-- HU-7.2 Consentimiento de interoperabilidad: 903 autorizó compartir su historial (con fecha); 904 no (queda en FALSE
+-- por defecto) para mostrar el rechazo "sin consentimiento".
+UPDATE Usuario SET consentimientoInteroperabilidad = TRUE, fechaConsentimiento = NOW() WHERE id = 903;
 
 COMMIT;
 

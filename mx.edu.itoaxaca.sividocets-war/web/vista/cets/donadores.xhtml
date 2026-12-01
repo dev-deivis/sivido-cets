@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Padrón de donadores — HU-5.4 (historial y elegibilidad) y HU-7.3 (historial externo) -->
+<!-- Padrón de donadores — HU-5.4 (historial y elegibilidad), HU-7.3 (historial externo) y HU-7.2 (envío a instituciones externas) -->
 <!DOCTYPE html>
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:h="jakarta.faces.html"
@@ -229,6 +229,71 @@
                                     </ui:repeat>
                                 </tbody>
                             </table>
+                        </h:panelGroup>
+                    </div>
+
+                    <!-- HU-7.2 Enviar historial a una institución externa (D22: envío simulado; paquete JSON + log).
+                         Un clic valida, registra en el log y descarga el JSON: la descarga la hace el botón oculto
+                         (p:fileDownload exige ajax=false), que se pulsa en oncomplete solo si el Ln aceptó el envío. -->
+                    <div class="tarjeta tarjeta-borde-izq azul">
+                        <div class="fila-entre mb-2">
+                            <div class="fila" style="flex-wrap:nowrap">
+                                <span class="icono-caja azul"><i class="pi pi-send"></i></span>
+                                <div>
+                                    <h3 class="mb-0">Enviar historial a una institución externa</h3>
+                                    <span class="texto-chico texto-sec">Solo se envía el identificador de SIVIDO, el tipo de sangre y las fechas de donación,
+                                        y únicamente si el donador lo autorizó. Es un envío simulado: se descarga el paquete JSON y el intercambio queda registrado.</span>
+                                </div>
+                            </div>
+                            <h:panelGroup rendered="#{donacionController.donador.consentimientoInteroperabilidad}" styleClass="etiqueta verde">
+                                <i class="pi pi-check-circle"></i> Autorizó compartir</h:panelGroup>
+                            <h:panelGroup rendered="#{not donacionController.donador.consentimientoInteroperabilidad}" styleClass="etiqueta">
+                                <i class="pi pi-lock"></i> Sin autorización</h:panelGroup>
+                        </div>
+
+                        <h:panelGroup rendered="#{empty donacionController.institucionesActivas}" layout="block" styleClass="aviso ambar mb-2">
+                            <i class="pi pi-exclamation-triangle"></i>
+                            <p class="texto-chico">No hay instituciones externas activas a las que enviar el historial.</p>
+                        </h:panelGroup>
+                        <div class="grid" style="grid-template-columns:1fr auto;align-items:end">
+                            <div class="campo mb-0">
+                                <p:outputLabel for="institucionEnvio">Institución destino <span class="requerido">*</span></p:outputLabel>
+                                <p:selectOneMenu id="institucionEnvio" value="#{donacionController.institucionEnvio.id}">
+                                    <f:selectItem itemLabel="Selecciona una institución" itemValue="" noSelectionOption="true"/>
+                                    <f:selectItems value="#{donacionController.institucionesActivas}" var="inst"
+                                                   itemLabel="#{inst.nombreInstitucion}" itemValue="#{inst.id}"/>
+                                </p:selectOneMenu>
+                            </div>
+                            <p:commandButton id="btnEnviarHistorial" value="Enviar historial" icon="pi pi-send"
+                                             action="#{donacionController.enviarHistorial}" process="@this institucionEnvio" update="@form"
+                                             disabled="#{empty donacionController.institucionesActivas}"
+                                             oncomplete="if (args.enviado) { document.getElementById('formDonadores:btnDescargarPaquete').click(); }"/>
+                        </div>
+                        <!-- Botón oculto: descarga el JSON que el Ln acaba de armar -->
+                        <p:commandButton id="btnDescargarPaquete" value="Descargar paquete" ajax="false" immediate="true" style="display:none">
+                            <p:fileDownload value="#{donacionController.archivoEnvio}"/>
+                        </p:commandButton>
+
+                        <h4 class="mt-2">Intercambios de este donador</h4>
+                        <h:panelGroup rendered="#{empty donacionController.intercambios}" layout="block" styleClass="texto-centro texto-sec" style="padding:1.5rem">
+                            Todavía no se ha enviado el historial de este donador a ninguna institución.
+                        </h:panelGroup>
+                        <h:panelGroup rendered="#{not empty donacionController.intercambios}" layout="block" styleClass="tabla-contenedor">
+                            <table class="tabla">
+                                <thead><tr><th>Fecha y hora</th><th>Institución</th><th>Estatus</th></tr></thead>
+                                <tbody>
+                                    <ui:repeat value="#{donacionController.intercambios}" var="e">
+                                        <tr>
+                                            <td class="mono"><h:outputText value="#{e.fechaIntercambio}">
+                                                <f:convertDateTime pattern="dd-MMM-yyyy HH:mm" locale="es_MX" timeZone="America/Mexico_City"/>
+                                            </h:outputText></td>
+                                            <td><strong>#{e.institucionExternaid.nombreInstitucion}</strong></td>
+                                            <td><span class="etiqueta verde">#{e.estatus}</span></td>
+                                        </tr>
+                                    </ui:repeat>
+                                </tbody>
+                            </table>
+                            <div class="pie-tabla"><span>#{donacionController.intercambios.size()} intercambios registrados</span></div>
                         </h:panelGroup>
                     </div>
                 </div>

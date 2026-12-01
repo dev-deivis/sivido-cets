@@ -2168,7 +2168,7 @@ Lo que sigue **no** es un fallo de esa pasada: son límites aceptados.
 **Funcionalidades sin HU** (pendiente agregarlas al backlog y a los diagramas): **Constancia** de donación (`miHistorial` →
 `historial/constancia`), **Descargar QR** e **Imprimir ficha** (`publicacion`), **Marcar exclusión permanente** (`cets/donadores`) y la
 **lista de interesados** de HU-6.3 (`obtenerInteresados`, que el `.vpp` no tiene).
-- **Diagramas (`SIVIDO_CETS_U4.vpp`), pendientes:** dudas 6a–6d de las secuencias (mensajes que no coinciden con el código, solo anotados); HU-2.1 sin `buscarDonadoresCercanos`; falta la dependencia `ControlPanelCETS` → `ControlCuentas` en el diagrama de clases; HU-6.1 sin la comprobación de `activo`; 36 métodos de entidades sin tocar; `generarQR` y `contarRegistros` (#15); `Interes` sin ligar al ORM.
+- **Diagramas (`SIVIDO_CETS_U4.vpp`), pendientes:** dudas 6a–6d de las secuencias (mensajes que no coinciden con el código, solo anotados); HU-2.1 sin `buscarDonadoresCercanos`; falta la dependencia `ControlPanelCETS` → `ControlCuentas` en el diagrama de clases; HU-6.1 sin la comprobación de `activo`; 36 métodos de entidades sin tocar; `generarQR` y `contarRegistros` (#15); `Interes` sin ligar al ORM; **HU-7.2 (D22):** secuencia de `enviarHistorial` / `motivoRechazoEnvio` (`LnInteroperabilidad`) y el segundo toggle de `miPerfil`.
 - [x] **HU-1.4 / HU-3.3 Contacto del donador al familiar (D19):**
   - 903 (O−) confirma interés en la solicitud 901 con el consentimiento apagado → 902 en `misSolicitudes` → "Ver donadores interesados": ve nombre, tipo de sangre y fecha, y "Este donador no compartió su contacto".
   - 903 enciende el toggle en `miPerfil` y guarda → 902 recarga y ve teléfono y correo; al apagarlo, vuelve el aviso.
@@ -2184,6 +2184,13 @@ Lo que sigue **no** es un fallo de esa pasada: son límites aceptados.
 - [ ] **Limpieza previa a la revisión (buscador de `solicitudesActivas`, miPerfil):**
   - Buscador: `0901` encuentra la 901; `civil` (minúsculas) encuentra las del hospital; `xyz` muestra "No hay solicitudes con esos filtros" y contadores en 0; vacío muestra todas; combinado con Estatus/Grupo/Rh; píldora "Búsqueda"; "Limpiar todos" la borra; Enter envía "Refrescar"; el paginador sigue funcionando.
   - `miPerfil` del donador: ya no sale "Recibir avisos"; el toggle de contacto se ve bien y se guarda encendido y apagado.
+- [ ] **HU-7.2 Envío del historial a una institución externa (D22):**
+  - Con sesión CETS, `cets/donadores?id=903` muestra "Autorizó compartir" y el combo con "Banco de Sangre externo (prueba)" (la institución inactiva 902 no aparece).
+  - Elegir la institución y "Enviar historial": mensaje de éxito, se descarga `sivido-historial-903.json` y la tabla de intercambios muestra un renglón nuevo (fecha y hora de México, institución, estatus Enviado) sin recargar. SQL: `SELECT * FROM IntercambioExterno WHERE Usuarioid = 903;` → `direccion` y `estatus` = 'Enviado'.
+  - Abrir el JSON: solo `identificadorSivido`, `tipoSanguineo` ("O-") y `fechasDonacion`; sin nombre, teléfono, correo ni ubicación.
+  - `cets/donadores?id=904` muestra "Sin autorización"; "Enviar historial" → "El donador no autorizó compartir su historial con instituciones externas." y no queda renglón en `IntercambioExterno`. Sin elegir institución → "Elige la institución a la que se enviará el historial." Un donador con consentimiento pero sin donaciones → "El donador no tiene donaciones registradas en el CETS."
+  - `miPerfil` del 903: el segundo toggle sale encendido con "Autorizado el …". Apagar y guardar → `consentimientoInteroperabilidad = 0` y `fechaConsentimiento` NULL; encender y guardar → fecha de ahora; guardar otra vez con el toggle ya encendido no cambia la fecha. Un donador nuevo lo ve apagado.
+  - HU-7.3 (historial externo) de la misma ficha y el toggle de contacto (D19) siguen igual.
 ---
 
 ## 9. Decisiones tomadas
@@ -2214,6 +2221,26 @@ quedó el trabajo en este documento.
 | D19 | Contacto del donador al familiar | El familiar **creador** de la solicitud ve en `solicitudes/interesados?id=N` a los donadores que confirmaron interés (`Interes`): **siempre** nombre, tipo de sangre y fecha; **teléfono y correo solo si** `Usuario.consentimientoContacto = true` al mostrar (si no: "Este donador no compartió su contacto"). Nunca ubicación ni `passwordHash`; no se muestra en `publicacion` ni al CETS (#17 sigue solo con nombre y tipo de sangre). Lo valida `LnSolicitud.obtenerInteresados`/`obtenerSolicitudPropia` (creador = usuario en sesión). En miPerfil queda **un solo** toggle, "Compartir mi contacto solo cuando yo confirme interés", ligado a `consentimientoContacto`. | [DAVID] HU-1.4 / HU-3.3 — **decidida** |
 | D20 | Validaciones de captura con validadores JSF | Cada regla de captura vive en el **Ln** (método `public boolean`, el Ln sigue validando en backend) y la vista la consulta con una clase `@FacesValidator(value="…", managed=true)` + `@Dependent` + `@EJB` del paquete `validadores` del war, que extiende `ValidadorBase` (ignora `null`/vacío —eso lo hace `required`—, recorta espacios y lanza `ValidatorException` con resumen = detalle). Se conecta con `<f:validator validatorId="…"/>` dentro del campo; el mensaje sale junto al campo (`p:message for`). Validadores: `folioValidator` (`folioConFormatoValido`), `folioDisponibleValidator` (`folioDisponible`), `descripcionValidator` (`descripcionValida`, máx. 250), `fechaNoFuturaValidator` (`fechaDonacionValida`, por día en America/Mexico_City), `diasEsperaValidator` (`duracionValida`), `motivoExclusionValidator` (`motivoExclusionValido`, 1–200 y no solo espacios) y `correoValidator` (`LnCuentas.correoValido`, solo formato, también en `iniciarSesion` y `loginInstitucional`). **Validación entre campos:** el radio se liga con `binding="#{tipoExclusionComp}"` y se pasa con `<f:attribute name="tipo" value="#{tipoExclusionComp}"/>`; el campo vacío lo cubre un `required` condicional (`#{tipoExclusionComp.value eq 'Temporal'}`). No se usa `f:validateLength` para descripción ni motivo (el salto de línea cuenta distinto en el navegador y en el Ln). **Descripción:** el Ln la **rechaza** (no la trunca). **Botón Publicar:** `estadoFolio` lo calcula el Ln en el listener; si el folio es inválido el listener no corre, así que el botón y los bloques verdes también exigen `view.findComponent('formSolicitud:folio').valid`. Los controllers ya no tienen métodos `v*`. **Crear cuenta (Tarea 1, hecha):** `contrasenaValidator` (`LnCuentas.contrasenaValida`), `confirmacionContrasenaValidator` (compara con `binding="#{contrasenaComp}"` + `<f:attribute name="contrasena"/>`) y `telefonoValidator` (`LnCuentas.telefonoValido`, D21). | [DAVID] — **decidida** |
 | D21 | Teléfono al crear cuenta | **Exactamente 10 dígitos**, sin espacios ni guiones (coincide con `maxlength=10` y con la ayuda "10 dígitos" de la vista). Regla en `LnCuentas.telefonoValido`; la vista usa `telefonoValidator` y `LnCuentas.registrarUsuario` la vuelve a revisar junto con `correoValido` y `contrasenaValida`. Las cuentas de prueba ya cumplen. | [Diego] HU-1.1 (Tarea 1) — **decidida** |
+| D22 | Envío del historial a instituciones externas (HU-7.2) | **Opción A: envío simulado.** No hay una institución real con endpoint, así que no se hacen llamadas de red. El CETS elige una institución **activa** en la ficha del donador (`cets/donadores`); `LnInteroperabilidad.enviarHistorial(Usuario, InstitucionExterna)` arma el paquete mínimo (**identificador de SIVIDO, tipo de sangre y fechas de donación del CETS**; nunca nombre, teléfono, correo ni ubicación), lo registra en `IntercambioExterno` (`direccion = 'Enviado'`, `estatus = 'Enviado'`, fecha y hora actuales) y el controller lo entrega como descarga JSON (`sivido-historial-<id>.json`: `p:fileDownload` en un botón oculto que se pulsa al terminar el envío). **Solo se envía si:** el donador activó `consentimientoInteroperabilidad` (segundo toggle de `miPerfil`, apagado por defecto; `fechaConsentimiento` se guarda al activarlo y queda NULL al apagarlo, y no se reinicia al guardar con el toggle ya encendido), la institución está activa y el donador tiene al menos una donación en el CETS. Si no, se explica el motivo y no queda renglón en el log. No se reenvía el `HistorialExterno` (ya viene de otra institución). Un donador sin perfil clínico se envía con `tipoSanguineo: null` (no es un rechazo). El JSON se arma a mano porque el módulo EJB no incluye librería JSON. La API REST queda como siguiente paso cuando exista un convenio (ver "Spike HU-7.1"). | [Alex] HU-7.2 (Tarea 3) — **decidida** |
+
+### Spike HU-7.1 — mecanismo de intercambio con instituciones externas
+
+- **Mecanismo elegido:** archivo JSON descargable más un registro en el log `IntercambioExterno` (D22).
+- **Por qué:** todavía no hay convenio con ninguna institución ni un endpoint real. Una API REST sin ellos obligaría a inventar un contrato que nadie ha aceptado. El JSON enseña exactamente qué se compartiría y el log deja la trazabilidad (quién, a qué institución, cuándo), que es lo que la HU exige.
+- **Contenido del paquete (ejemplo):**
+
+```json
+{
+  "identificadorSivido": 903,
+  "tipoSanguineo": "O-",
+  "fechasDonacion": [
+    "2026-05-14"
+  ]
+}
+```
+
+- **Límite conocido:** con solo un identificador interno la institución no puede saber a qué persona corresponde. Es lo que pide HU-7.2 (nunca nombre ni contacto); cuando haya convenio habrá que definir cómo se vincula el donador (por ejemplo, con un identificador acordado con él).
+- **Siguiente paso:** API REST por institución (usando `InstitucionExterna.tipoConexion`), con autenticación, el mismo paquete mínimo, el estatus del envío en el log (por ejemplo `Enviado` / `Error`) y reintentos. `LnInteroperabilidad` ya concentra la regla (consentimiento, institución activa, paquete mínimo), así que solo cambiaría la forma de entregarlo.
 
 ---
 
