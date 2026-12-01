@@ -17,11 +17,6 @@
                 <h1>Centro de ayuda y preguntas frecuentes</h1>
                 <p class="lead">Resuelve tus dudas sobre los requisitos de la NOM-253-SSA1-2012, el registro de donadores
                     altruistas y las solicitudes de reposición hospitalaria en Oaxaca.</p>
-                <h:form id="formBuscar" styleClass="fila mt-2">
-                    <p:inputText placeholder="Buscar dudas sobre donación, requisitos o uso del sistema..."
-                                 style="flex:1;min-width:260px"/>
-                    <p:button value="Buscar" icon="pi pi-search" outcome="/vista/publico/ayuda"/>
-                </h:form>
             </div>
         </section>
 
@@ -31,23 +26,24 @@
                     <h2 class="mb-0">Categorías de consulta</h2>
                     <span class="etiqueta mono">4 módulos</span>
                 </div>
-                <div class="grid grid-4 mb-2">
-                    <div class="tarjeta tarjeta-borde-izq">
+                <!-- Cada tarjeta muestra solo sus preguntas (data-faqs = índices del acordeón) y baja hasta ellas -->
+                <div id="categoriasFaq" class="grid grid-4 mb-2">
+                    <div class="tarjeta tarjeta-borde-izq categoria-faq" data-faqs="todas" role="button" tabindex="0" aria-pressed="true">
                         <div class="fila-entre"><span class="icono-caja solido"><i class="pi pi-th-large"></i></span><span class="etiqueta roja">Todas</span></div>
                         <h3 class="mt-1">Vista global</h3>
                         <p class="texto-sec mb-0">Las 5 preguntas frecuentes.</p>
                     </div>
-                    <div class="tarjeta">
+                    <div class="tarjeta categoria-faq" data-faqs="0,3" role="button" tabindex="0" aria-pressed="false">
                         <div class="fila-entre"><span class="icono-caja"><i class="pi pi-heart"></i></span><span class="etiqueta">2 FAQ</span></div>
                         <h3 class="mt-1">Sobre la donación</h3>
                         <p class="texto-sec mb-0">Requisitos, ayuno, edad y valoración médica.</p>
                     </div>
-                    <div class="tarjeta">
+                    <div class="tarjeta categoria-faq" data-faqs="2" role="button" tabindex="0" aria-pressed="false">
                         <div class="fila-entre"><span class="icono-caja"><i class="pi pi-shield"></i></span><span class="etiqueta">1 FAQ</span></div>
                         <h3 class="mt-1">Privacidad y datos</h3>
                         <p class="texto-sec mb-0">Protección de identidad y contacto.</p>
                     </div>
-                    <div class="tarjeta">
+                    <div class="tarjeta categoria-faq" data-faqs="1,4" role="button" tabindex="0" aria-pressed="false">
                         <div class="fila-entre"><span class="icono-caja"><i class="pi pi-building-columns"></i></span><span class="etiqueta">2 FAQ</span></div>
                         <h3 class="mt-1">Cuentas y solicitudes</h3>
                         <p class="texto-sec mb-0">Cuenta única donante/solicitante y ubicación del CETS.</p>
@@ -55,7 +51,7 @@
                 </div>
 
                 <h2><i class="pi pi-question-circle texto-rojo"></i> Preguntas frecuentes</h2>
-                <p:accordionPanel multiple="true" activeIndex="0">
+                <p:accordionPanel id="faqs" widgetVar="faqs" multiple="true" activeIndex="0">
                     <p:tab title="01 · ¿Quién puede donar sangre en el CETS Oaxaca?">
                         <p>De conformidad con la <strong>NOM-253-SSA1-2012</strong>, para garantizar la seguridad del donante
                             y del paciente es indispensable cumplir con los siguientes criterios básicos:</p>
@@ -106,5 +102,51 @@
                 </div>
             </div>
         </section>
+        <script type="text/javascript">
+            // Categorías de consulta: muestra solo las preguntas de la tarjeta elegida, las abre y baja hasta ellas
+            (function () {
+                var tarjetas = document.querySelectorAll('#categoriasFaq .categoria-faq');
+                var acordeon = document.querySelector('[id$="faqs"].ui-accordion');
+                if (!acordeon || !tarjetas.length) { return; }
+                var encabezados = acordeon.querySelectorAll(':scope &gt; .ui-accordion-header');
+                var paneles = acordeon.querySelectorAll(':scope &gt; .ui-accordion-content');
+
+                function marcarActiva(elegida) {
+                    tarjetas.forEach(function (t) {
+                        var activa = t === elegida;
+                        t.classList.toggle('tarjeta-borde-izq', activa);
+                        t.setAttribute('aria-pressed', activa ? 'true' : 'false');
+                        t.querySelector('.icono-caja').classList.toggle('solido', activa);
+                        t.querySelector('.etiqueta').classList.toggle('roja', activa);
+                    });
+                }
+
+                function elegir(tarjeta) {
+                    var valor = tarjeta.getAttribute('data-faqs');
+                    var indices = valor === 'todas' ? null : valor.split(',').map(Number);
+                    marcarActiva(tarjeta);
+                    encabezados.forEach(function (h, i) {
+                        var visible = indices === null || indices.indexOf(i) &gt;= 0;
+                        h.style.display = visible ? '' : 'none';
+                        if (!visible) { paneles[i].style.display = 'none'; }
+                        else if (h.classList.contains('ui-state-active')) { paneles[i].style.display = ''; }
+                        // En una categoría se abren sus preguntas; en la vista global se dejan como estén
+                        if (visible &amp;&amp; indices !== null &amp;&amp; !h.classList.contains('ui-state-active')) { PF('faqs').select(i); }
+                    });
+                    var destino = indices === null ? encabezados[0] : encabezados[indices[0]];
+                    var encabezadoSitio = document.getElementById('top');
+                    var margen = (encabezadoSitio ? encabezadoSitio.offsetHeight : 100) + 16;
+                    window.scrollTo({ top: destino.getBoundingClientRect().top + window.pageYOffset - margen, behavior: 'smooth' });
+                }
+
+                tarjetas.forEach(function (t) {
+                    t.style.cursor = 'pointer';
+                    t.addEventListener('click', function () { elegir(t); });
+                    t.addEventListener('keydown', function (e) {
+                        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(t); }
+                    });
+                });
+            })();
+        </script>
     </ui:define>
 </ui:composition>
