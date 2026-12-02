@@ -118,6 +118,25 @@ Semana 2  [Alex]    HU-3.1/3.2 buscarDonadoresCercanos() ─► [Galilea] lo lla
 
 ### Datos de prueba por módulo
 
+Las tablas 2.1–2.4 describen los registros 901–904. Los datos de la demo (905–999) y lo que demuestra cada cuenta están
+en el encabezado de `sql/datos_prueba.sql`. Qué probar con qué cuenta (CETS: `Cets2026!`; las demás: `Donador2026!`):
+
+| Cuenta | Qué probar |
+|---|---|
+| `admin@cets.oaxaca.gob.mx` | 11 Activas con paginador, filtros, bitácora de 903 y 914–917 |
+| `rmartinez@cets.oaxaca.gob.mx` | Cambiar estatus o registrar donación; ficha de donador9 con historial externo y envío HU-7.2 |
+| `jsantiago@cets.oaxaca.gob.mx` | Rechazo de login por personal inactivo (HU-6.1) |
+| `familiar2@prueba.mx` | Varios estatus; interesados con contacto en 905 y 906, sin contacto en 911 |
+| `familiar3@prueba.mx` | Solicitud 908: interesado con contacto (donador7) y sin contacto (donador6) |
+| `donador3@prueba.mx` (A+) | Elegible, aviso de 906, interés confirmado, donación ligada a 914 |
+| `donador4@prueba.mx` (A−) | Tiene avisos, pero se rechaza el interés (56 días) |
+| `donador5@prueba.mx` (B+) | Dueño de la 907: no recibe su aviso ni puede confirmar interés |
+| `donador7@prueba.mx` (AB+) | Elegible y nunca ha donado |
+| `donador8@prueba.mx` (AB−) / `donador11@prueba.mx` (O+) | Fuera de radio: sin avisos |
+| `donador9@prueba.mx` (O+) | HU-7.2 con consentimiento, intercambio enviado, historial externo HU-7.3 |
+| `donador10@prueba.mx` (O−) | Muchos avisos (radio 10), no elegible, 2 donaciones |
+| `donador12@prueba.mx` | Sin perfil clínico: se le pide completarlo |
+
 Los datos de prueba están en el repo:
 
 | Archivo | Qué hace |
@@ -128,8 +147,8 @@ Los datos de prueba están en el repo:
 
 Cómo están hechos:
 
-- Todos los registros usan **IDs fijos 901+**. La limpieza borra por esos IDs exactos, nunca por rangos, así que no
-  toca datos reales.
+- Todos los registros usan **IDs fijos 901–999**. La limpieza borra por rango (`BETWEEN 901 AND 999`), que está
+  reservado para datos de prueba, así que no toca datos reales.
 - Los hospitales solo se insertan si no existe ya uno con el mismo nombre, y las solicitudes buscan el hospital por
   nombre.
 - Para recargar desde cero: `limpiar_datos_prueba.sql` y luego `datos_prueba.sql`.
@@ -138,7 +157,8 @@ Cómo están hechos:
 - Ninguno de los dos scripts usa `EXIT`, así que corren en el editor SQL de NetBeans.
 - **Con la app desplegada, redespliega (Run en NetBeans) después de correr cualquiera de los dos scripts.** La aplicación
   guarda en caché lo que ya leyó y no se entera de cambios hechos directo en MySQL (Inconsistencias #34).
-- Efecto secundario: después de cargarlos, los IDs `AUTO_INCREMENT` de esas tablas siguen desde el 902–906. Es normal.
+- Después de cargarlos, el `AUTO_INCREMENT` de esas tablas queda en 1000: lo que se cree desde la app empieza en 1000
+  y nunca cae en el rango de prueba.
 
 **Contraseñas de prueba**, en SHA-256 sin sal, igual que `LnCuentas.hash()`:
 
@@ -164,7 +184,7 @@ Cómo están hechos:
 |---|---|---|---|---|
 | 901 | `CETS-OAX-2026-0901` | O− | Activa | Hospital Civil |
 | 902 | `CETS-OAX-2026-0902` | A+ | Activa | HRAEO |
-| 903 | `CETS-OAX-2026-0903` | B+ | Atendida | HGZ 1 IMSS |
+| 903 | `CETS-OAX-2026-0903` | A+ | Atendida | HGZ 1 IMSS |
 
 Todas las creó el familiar 902 y tienen un `uuidPublico` aleatorio.
 
@@ -179,8 +199,8 @@ Todas las creó el familiar 902 y tienen un `uuidPublico` aleatorio.
 
 | Tabla | IDs | Contenido |
 |---|---|---|
-| `RegistroDonacion` | 901, 902 | 903 donó hace 200 días (ya elegible). 904 donó hace 20 días, ligado a la 903 (próxima fecha en 36 días) |
-| `HistorialClinico` | 901 | 904: Hepatitis C con el criterio 902 (Permanente) |
+| `RegistroDonacion` | 901, 902 | 903 donó hace 200 días (ya elegible). 904 donó hace 20 días, ligado a la 903 (próxima fecha en 36 días); la 903 tiene su bitácora Activa → Atendida y su personal CETS (901) |
+| `HistorialClinico` | 901 | 904: Hepatitis C con el criterio 902 (Permanente), detectada hace 10 días, después de su donación |
 | `Usuario.exclusionPermanente` | 904 | `TRUE` (D10, fuente única) |
 | `InstitucionExterna` + `HistorialExterno` | 901 | Donación externa de 903 el 2025-03-10 |
 
@@ -462,8 +482,10 @@ public List<SolicitudReposicion> buscarFiltradas(SolicitudReposicion filtro)
 
 **Terminado cuando**
 
-- Con los `INSERT` de 2.2, al entrar como CETS se ven las solicitudes 901 y 902 (activas) y **no** la 903.
-- Filtrar por estatus "Atendida" muestra solo la 903. Filtrar por O / − muestra solo la 901.
+- Con `sql/datos_prueba.sql`, al entrar como CETS se ven las 11 solicitudes Activas (901, 902 y 905–913, con paginador)
+  y **no** la 903.
+- Filtrar por estatus "Atendida" muestra 903, 914 y 915. Filtrar por O / − muestra 901 y 910 (y también la 915 con
+  "Todas").
 - Sin sesión CETS, abrir `/faces/vista/cets/solicitudesActivas.xhtml` te regresa a `cets/loginInstitucional`.
 - SQL de verificación:
   `SELECT id, folioCETS, tipoSanguineo, factorRh, estatus FROM SolicitudReposicion WHERE estatus = 'Activa' ORDER BY fechaHoraRegistro DESC;`
@@ -1235,7 +1257,8 @@ public List<Usuario> buscarDonadores(String texto)
 
 **Terminado cuando**
 
-- Buscar "donador" muestra 903 y 904, pero no 901 ni 902 (sin perfil clínico).
+- Buscar "donador" muestra 903 y 904, y también 909–917 (por su correo `donadorN@prueba.mx`), pero no 901 ni 902
+  (sin perfil clínico).
 - La ficha de 903 muestra 1 donación y "elegible". La de 904 muestra 1 donación, la próxima fecha en el futuro y la
   **exclusión permanente**.
 - SQL de verificación:
