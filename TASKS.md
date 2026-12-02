@@ -118,7 +118,7 @@ Semana 2  [Alex]    HU-3.1/3.2 buscarDonadoresCercanos() ─► [Galilea] lo lla
 
 ### Datos de prueba por módulo
 
-Las tablas 2.1–2.4 describen los registros 901–904. Los datos de la demo (905–999) y lo que demuestra cada cuenta están
+Las tablas 2.1–2.4 describen los registros 901–904. Los datos de prueba adicionales (905–999) y lo que demuestra cada cuenta están
 en el encabezado de `sql/datos_prueba.sql`. Qué probar con qué cuenta (CETS: `Cets2026!`; las demás: `Donador2026!`):
 
 | Cuenta | Qué probar |
@@ -208,7 +208,7 @@ Todas las creó el familiar 902 y tienen un `uuidPublico` aleatorio.
 
 ## 3. Reglas obligatorias
 
-Estas reglas las marcó el profe y aplican a todo el código nuevo.
+Estas reglas aplican a todo el código nuevo.
 
 1. **La entidad viaja completa.**
    - La vista llena `#{xController.entidad.campo}`.
@@ -223,7 +223,7 @@ Estas reglas las marcó el profe y aplican a todo el código nuevo.
 2. **Ln delgado** (`@Stateless @LocalBean`, con `@EJB` a las facades):
    - **Sí** va en el Ln: la lógica de negocio (validar, calcular, decidir, poner fechas, UUID, hash).
    - **Sí** se permite un método **público** del Ln que sea una sola línea a la facade cuando es un mensaje del
-     diagrama. Es el estilo de la clase `Tutores` del profe: `getTutores()` → `tutorF.findAll()`.
+     diagrama. Por ejemplo: un `getTutores()` que solo regresa `tutorF.findAll()`.
    - **No** se crean métodos *privados* que solo envuelvan una llamada a la facade, como
      `guardarUsuario(u) { usuarioF.create(u); }`. Llama la facade directo. `LnCuentas` ya está así.
    - Las reglas que el diagrama pone **en la entidad** (`Usuario.autenticarse`,
@@ -845,7 +845,7 @@ Se hace al final, cuando el código de todos esté en `main`, para que el diagra
       `UIBuscarDonador`/`UIFichaDonador` pasan a `donadores` (HU-5.4, HU-7.3).
 - [x] **D10:** en HU-5.3 y HU-5.4, `verificarExclusion` lee `Usuario.exclusionPermanente`; ya no se recorren los
       padecimientos.
-- [ ] Revisar con el profe y subir el `.vpp` actualizado.
+- [ ] Subir el `.vpp` actualizado.
 
 ---
 
@@ -2204,7 +2204,7 @@ Lo que sigue **no** es un fallo de esa pasada: son límites aceptados.
   - `cets/donadores` (#13): motivo válido (marca); vacío, solo espacios y 201 caracteres (mensaje dentro del diálogo, que se reabre).
   - Correo inválido (`juan@prueba`, `juan`, `juan@`) en `crearCuenta`, `iniciarSesion` y `loginInstitucional`: "El correo no tiene un formato válido"; válidos (`donador1@prueba.mx`, `admin@cets.oaxaca.gob.mx`) siguen entrando; vacío: "Escribe tu correo".
   - Ningún mensaje duplicado.
-- [x] **Limpieza previa a la revisión (buscador de `solicitudesActivas`, miPerfil):**
+- [x] **Limpieza de pantallas (buscador de `solicitudesActivas`, miPerfil):**
   - Buscador: `0901` encuentra la 901; `civil` (minúsculas) encuentra las del hospital; `xyz` muestra "No hay solicitudes con esos filtros" y contadores en 0; vacío muestra todas; combinado con Estatus/Grupo/Rh; píldora "Búsqueda"; "Limpiar todos" la borra; Enter envía "Refrescar"; el paginador sigue funcionando.
   - `miPerfil` del donador: ya no sale "Recibir avisos"; el toggle de contacto se ve bien y se guarda encendido y apagado.
 - [x] **HU-7.2 Envío del historial a una institución externa (D22):**
@@ -2269,7 +2269,7 @@ quedó el trabajo en este documento.
 
 ## 10. Inconsistencias a revisar
 
-Siguen **abiertas**: necesitan una decisión del equipo o del profe. Lo ya resuelto está en la
+Siguen **abiertas**: necesitan una decisión del equipo. Lo ya resuelto está en la
 [sección 9](#9-decisiones-tomadas).
 
 ### Generales
